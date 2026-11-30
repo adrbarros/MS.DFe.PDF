@@ -22,12 +22,22 @@ namespace MS.DFe.PDF.Componentes.NF_e
 
         public void Compose(IContainer container)
         {
-            var _chaveDeAcesso = _protocolo?.infProt.chNFe.ToString() ?? _infnfe.Id?.SomenteNumeros() ?? string.Empty.PadLeft(44, '0');
+            var _origem = _protocolo?.infProt.chNFe.ToString() ?? _infnfe.Id;
+            var _chaveDeAcesso = _origem?.NormalizarChaveNFe();
+            if (string.IsNullOrEmpty(_chaveDeAcesso))
+                _chaveDeAcesso = string.Empty.PadLeft(44, '0');
 
             container.Column(
                 column =>
                 {
-                    column.Item().Height(60).Border(ConstantsHelper.BORDA).AlignCenter().Padding(3).Image(BarCodeHelper.Barcode128(_chaveDeAcesso));
+                    column.Item()
+                        .Height(60)
+                        .Border(ConstantsHelper.BORDA)
+                        .Padding(3)
+                        .AlignCenter()
+                        .AlignMiddle()
+                        .Image(BarCodeHelper.Barcode128(_chaveDeAcesso))
+                        .FitArea();
                     column.Item().PadraoInformacao(NFeResource.CHAVE_ACESSO, _chaveDeAcesso.FormataChaveNFe(), true);
                     column.Item()
                         .BorderRight(ConstantsHelper.BORDA)
